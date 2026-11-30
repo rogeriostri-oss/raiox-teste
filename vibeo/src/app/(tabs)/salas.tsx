@@ -1,10 +1,17 @@
+import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { rooms } from '../../data/mock';
+import { rooms as demoRooms, type Room } from '../../data/mock';
+import { supabase } from '../../lib/supabase';
 import { colors } from '../../theme';
 
 export default function Salas() {
+  const [rooms, setRooms] = useState<Room[]>(supabase ? [] : demoRooms);
+  useEffect(() => {
+    supabase?.from('rooms').select('id, name, topic, emoji').eq('is_public', true).order('created_at').then(({ data }) =>
+      setRooms((data ?? []).map((r) => ({ id: r.id, name: r.name, topic: r.topic ?? '', emoji: r.emoji ?? '💬', viewers: 0, live: false }))));
+  }, []);
   return (
     <SafeAreaView style={s.root}>
       <Text style={s.title}>Salas</Text>
@@ -19,7 +26,7 @@ export default function Salas() {
             <View style={{ flex: 1 }}>
               <Text style={s.name}>{item.name}</Text>
               <Text style={s.topic}>{item.topic}</Text>
-              <Text style={s.viewers}>{item.viewers} pessoas · Exemplo</Text>
+              <Text style={s.viewers}>{supabase ? 'Entrar na sala' : `${item.viewers} pessoas · Exemplo`}</Text>
             </View>
             {item.live && <Text style={s.live}>Ao vivo</Text>}
           </Pressable>

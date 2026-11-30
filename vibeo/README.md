@@ -17,6 +17,12 @@ npm run typecheck
 - **Perfil**: privacidade ("Conexões" desligado por padrão) e lembrete de tempo de uso
 - `supabase/migrations/0001_init.sql`: schema com RLS (perfis, seguidores, bloqueios, vídeos, salas, mensagens, denúncias)
 
+## Conectar ao Supabase (login + chat em tempo real)
+1. Crie um projeto no Supabase e aplique `supabase/migrations/0001_init.sql` e `0002_profile_trigger.sql`
+2. `cp .env.example .env` e preencha `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+3. Reinicie o `expo start`: aparece a tela de login, as salas vêm do banco e o chat das salas é em tempo real
+Sem `.env` o app roda em modo demonstração (sem login, dados de exemplo).
+
 ## Próximos passos
 1. Criar projeto Supabase, aplicar a migration, trocar `src/data/mock.ts` por queries
 2. Auth (telefone/e-mail) + onboarding de perfil

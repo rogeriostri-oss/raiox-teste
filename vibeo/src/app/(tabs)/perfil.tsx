@@ -1,16 +1,19 @@
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
+import { supabase } from '../../lib/supabase';
+import { useAuth } from '../../lib/auth';
 import { colors } from '../../theme';
 
 export default function Perfil() {
+  const { session } = useAuth();
   const [discover, setDiscover] = useState(false);
   const [timeLimit, setTimeLimit] = useState(true);
   return (
     <SafeAreaView style={s.root}>
       <View style={s.head}>
         <View style={s.avatar}><Text style={s.initial}>V</Text></View>
-        <Text style={s.name}>@voce</Text>
+        <Text style={s.name}>{session?.user.email ?? '@voce (demo)'}</Text>
         <View style={s.stats}>
           {[['0', 'Seguindo'], ['0', 'Seguidores'], ['0', 'Curtidas']].map(([n, l]) => (
             <View key={l} style={{ alignItems: 'center' }}><Text style={s.n}>{n}</Text><Text style={s.l}>{l}</Text></View>
@@ -32,11 +35,16 @@ export default function Perfil() {
         </View>
         <Switch value={timeLimit} onValueChange={setTimeLimit} />
       </View>
+      {supabase && (
+        <Pressable style={s.out} onPress={() => supabase!.auth.signOut()}><Text style={s.outText}>Sair</Text></Pressable>
+      )}
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
+  out: { margin: 16, padding: 14, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center' },
+  outText: { color: colors.accent, fontWeight: '700' },
   root: { flex: 1, backgroundColor: colors.bg },
   head: { alignItems: 'center', padding: 24, gap: 8 },
   avatar: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },

@@ -1,21 +1,30 @@
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ChatThread } from '../../components/ChatThread';
-import { rooms, seedMessages } from '../../data/mock';
+import { rooms as demoRooms, seedMessages } from '../../data/mock';
+import { supabase } from '../../lib/supabase';
 import { colors } from '../../theme';
 
 export default function Sala() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const room = rooms.find((r) => r.id === id) ?? rooms[0];
+  const demo = demoRooms.find((r) => r.id === id);
+  const [name, setName] = useState(demo?.name ?? 'Sala');
+
+  useEffect(() => {
+    if (!supabase || demo) return;
+    supabase.from('rooms').select('name').eq('id', id).single().then(({ data }) => data && setName(data.name));
+  }, [id, demo]);
+
   return (
     <View style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: room.name }} />
+      <Stack.Screen options={{ title: name }} />
       <View style={s.player}>
         <Ionicons name="play-circle" size={64} color="#ffffff66" />
-        <Text style={s.viewers}>{room.viewers} assistindo juntos · Exemplo</Text>
+        <Text style={s.viewers}>{demo ? `${demo.viewers} assistindo juntos · Exemplo` : 'Player em breve'}</Text>
       </View>
-      <ChatThread initial={seedMessages} placeholder="Converse com a sala…" />
+      <ChatThread initial={seedMessages} roomId={supabase && !demo ? id : undefined} placeholder="Converse com a sala…" />
     </View>
   );
 }
